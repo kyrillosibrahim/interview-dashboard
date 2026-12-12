@@ -1,0 +1,166 @@
+<div class="hologram-page" dir="rtl">
+
+  <div class="page-header">
+    <div class="page-title-area">
+      <h1 class="page-title">&#9670; إعداد المجسم</h1>
+    </div>
+  </div>
+
+  @if (error) {
+    <div class="error-bar"><span>&#9888;</span> {{ error }}</div>
+  }
+  @if (success) {
+    <div class="success-bar"><span>&#9989;</span> {{ success }}</div>
+  }
+
+  <!-- ═══ CREATE FORM ═══ -->
+  <div class="form-card">
+    <h2 class="form-title">إنشاء مجسم جديد</h2>
+
+    <div class="form-grid">
+      <!-- Image Upload -->
+      <div class="form-section">
+        <label class="form-label">&#128247; صورة المجسم</label>
+        <div class="upload-area" (click)="imageInput.click()">
+          @if (imagePreview) {
+            <img [src]="imagePreview" alt="معاينة" class="image-preview">
+          } @else {
+            <div class="upload-placeholder">
+              <span class="upload-icon">&#128193;</span>
+              <span class="upload-text">اضغط لاختيار صورة</span>
+              <span class="upload-hint">PNG, JPG, WEBP</span>
+            </div>
+          }
+        </div>
+        <input #imageInput type="file" accept="image/*" (change)="onImageSelect($event)" hidden>
+        @if (imageFile) {
+          <button class="btn-remove" (click)="removeImage()">&#10005; إزالة الصورة</button>
+        }
+      </div>
+
+      <!-- Audio Upload -->
+      <div class="form-section">
+        <label class="form-label">&#127925; نبرة / تون المجسم <span class="hint">(30 ثانية)</span></label>
+        <div class="upload-area" (click)="audioInput.click()">
+          @if (audioPreview) {
+            <div class="audio-preview">
+              <audio [src]="audioPreview" controls class="audio-player"></audio>
+            </div>
+          } @else {
+            <div class="upload-placeholder">
+              <span class="upload-icon">&#127908;</span>
+              <span class="upload-text">اضغط لاختيار ملف صوتي</span>
+              <span class="upload-hint">MP3, WAV, OGG - حد أقصى 30 ثانية</span>
+            </div>
+          }
+        </div>
+        <input #audioInput type="file" accept="audio/*" (change)="onAudioSelect($event)" hidden>
+        @if (audioFile) {
+          <button class="btn-remove" (click)="removeAudio()">&#10005; إزالة الصوت</button>
+        }
+      </div>
+    </div>
+
+    <!-- Questions -->
+    <div class="form-section questions-section">
+      <div class="questions-header">
+        <label class="form-label">&#10067; الأسئلة والإجابات</label>
+        <button class="btn-add-q" (click)="addQuestion()">&#10133; إضافة سؤال</button>
+      </div>
+
+      @for (q of questions; track $index; let i = $index) {
+        <div class="question-row">
+          <div class="q-number">{{ i + 1 }}</div>
+          <div class="q-fields">
+            <input type="text" [(ngModel)]="q.question" placeholder="اكتب السؤال هنا..." class="q-input">
+            <textarea [(ngModel)]="q.answer" placeholder="اكتب الإجابة النموذجية هنا..." class="q-textarea" rows="2"></textarea>
+          </div>
+          @if (questions.length > 1) {
+            <button class="btn-remove-q" (click)="removeQuestion(i)" title="حذف السؤال">&#10005;</button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Save Button -->
+    <div class="form-actions">
+      <button class="btn-save" [disabled]="!isFormValid || isSaving" (click)="saveHologram()">
+        @if (isSaving) {
+          <span class="spin">&#9881;</span> جاري الحفظ...
+        } @else {
+          &#128190; حفظ المجسم
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ SAVED HOLOGRAMS ═══ -->
+  <div class="saved-section">
+    <h2 class="section-title">&#128218; المجسمات المحفوظة</h2>
+
+    @if (isLoading) {
+      <div class="loading-state"><span class="spin">&#9881;</span> جاري التحميل...</div>
+    }
+
+    @if (!isLoading && !holograms.length) {
+      <div class="empty-state">
+        <div class="empty-icon">&#9670;</div>
+        <h3>لا توجد مجسمات</h3>
+        <p>قم بإنشاء مجسم جديد وسيظهر هنا</p>
+      </div>
+    }
+
+    @if (!isLoading && holograms.length) {
+      <div class="table-card">
+        <table class="holo-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>الصورة</th>
+              <th>عدد الأسئلة</th>
+              <th>تاريخ الإنشاء</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (h of holograms; track h.id; let i = $index) {
+              <tr>
+                <td class="td-num">{{ i + 1 }}</td>
+                <td>
+                  <img [src]="h.imageUrl" alt="مجسم" class="table-thumb">
+                </td>
+                <td>
+                  <span class="q-count-badge">{{ h.questions.length }} سؤال</span>
+                </td>
+                <td class="td-date">{{ formatDate(h.createdAt) }}</td>
+                <td class="td-actions">
+                  <button class="act-btn act-delete" title="حذف" (click)="openDeleteConfirm(h)">&#128465;</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <!-- ═══ Delete Confirm Modal ═══ -->
+  @if (deletingItem) {
+    <div class="modal-overlay" (click)="closeDeleteConfirm()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header modal-header-danger">
+          <h3>&#9888; تأكيد الحذف</h3>
+          <button class="modal-close" (click)="closeDeleteConfirm()">&#10005;</button>
+        </div>
+        <div class="modal-body">
+          <p class="delete-msg">هل أنت متأكد من حذف هذا المجسم؟</p>
+          <p class="delete-warn">هذا الإجراء لا يمكن التراجع عنه. سيتم حذف المجسم وجميع بياناته.</p>
+          <div class="modal-actions">
+            <button class="btn-delete" (click)="confirmDelete()">&#128465; حذف</button>
+            <button class="btn-cancel" (click)="closeDeleteConfirm()">إلغاء</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

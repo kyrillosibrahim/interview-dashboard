@@ -1,0 +1,215 @@
+<div class="cv-page" dir="rtl">
+
+  <div class="page-header">
+    <div class="page-title-area">
+      <h1 class="page-title">☰ كافة السير الذاتية</h1>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" [(ngModel)]="searchQuery" (input)="applyFilters()"
+        placeholder="بحث بالاسم أو البريد أو الهاتف..." class="search-input">
+    </div>
+    <div class="dec-filters">
+      <button [class.active]="decisionFilter === 'all'" (click)="decisionFilter = 'all'; applyFilters()">الكل</button>
+      <button [class.active]="decisionFilter === 'accept'" (click)="decisionFilter = 'accept'; applyFilters()">مقبول</button>
+      <button [class.active]="decisionFilter === 'maybe'" (click)="decisionFilter = 'maybe'; applyFilters()">مراجعة</button>
+      <button [class.active]="decisionFilter === 'reject'" (click)="decisionFilter = 'reject'; applyFilters()">مرفوض</button>
+    </div>
+  </div>
+
+  @if (error) {
+    <div class="error-bar"><span>&#9888;</span> {{ error }}</div>
+  }
+
+  @if (isLoading) {
+    <div class="loading-state"><span class="spin">&#9881;</span> جاري تحميل البيانات...</div>
+  }
+
+  @if (!isLoading && !filteredResults.length) {
+    <div class="empty-state">
+      <div class="empty-icon">&#128196;</div>
+      <h3>لا توجد نتائج</h3>
+      <p>عندما تقوم بتحليل سيرات ذاتية من موقع التقييم، ستظهر النتائج هنا</p>
+    </div>
+  }
+
+  @if (!isLoading && filteredResults.length) {
+    <div class="table-card">
+      <table class="cv-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>المتقدم</th>
+            <th>البريد</th>
+            <th>الهاتف</th>
+            <th>ATS</th>
+            <th>القرار</th>
+            <th>أسباب التطابق</th>
+            <th>أسباب الرفض</th>
+            <th>تحسينات ATS</th>
+            <th>التاريخ</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of filteredResults; track r.id; let i = $index) {
+            <tr>
+              <td class="td-num">{{ i + 1 }}</td>
+              <td>
+                <div class="name-cell">
+                  <div class="avatar">{{ r.candidateName.charAt(0) }}</div>
+                  <span>{{ r.candidateName }}</span>
+                </div>
+              </td>
+              <td class="td-email" dir="ltr">{{ r.email }}</td>
+              <td class="td-phone" dir="ltr">{{ r.phone }}</td>
+              <td>
+                <span class="score-val" [style.color]="getScoreColor(r.atsScore)">{{ r.atsScore }}%</span>
+              </td>
+              <td>
+                <span class="dec-badge" [class]="getDecisionClass(r.decision)">{{ getDecisionLabel(r.decision) }}</span>
+              </td>
+              <td class="td-reasons">
+                @if (r.matchReasons.length) {
+                  <div class="reason-truncate reason-match">{{ r.matchReasons[0] }}</div>
+                  @if (r.matchReasons.length > 1) {
+                    <button class="btn-more" (click)="openDetail(r, 'match')">عرض المزيد</button>
+                  }
+                } @else {
+                  <span class="kw-none">لم يتم العثور على تطابق</span>
+                }
+              </td>
+              <td class="td-reasons">
+                @if (r.rejectionReasons.length) {
+                  <div class="reason-truncate reason-reject">{{ r.rejectionReasons[0] }}</div>
+                  @if (r.rejectionReasons.length > 1) {
+                    <button class="btn-more" (click)="openDetail(r, 'reject')">عرض المزيد</button>
+                  }
+                } @else {
+                  <span class="kw-none">—</span>
+                }
+              </td>
+              <td class="td-reasons">
+                @if (r.improvements.length) {
+                  <div class="reason-truncate reason-improve">{{ r.improvements[0] }}</div>
+                  @if (r.improvements.length > 1) {
+                    <button class="btn-more" (click)="openDetail(r, 'improve')">عرض المزيد</button>
+                  }
+                } @else {
+                  <span class="kw-none">—</span>
+                }
+              </td>
+              <td class="td-date">{{ formatDate(r.timestamp) }}</td>
+              <td class="td-actions">
+                <button class="act-btn act-view" title="عرض التفاصيل" (click)="openDetail(r, 'all')">&#128065;</button>
+                <button class="act-btn act-delete" title="حذف" (click)="openDeleteConfirm(r)">&#128465;</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- ═══ Detail Modal ═══ -->
+  @if (detailItem) {
+    <div class="modal-overlay" (click)="closeDetail()">
+      <div class="modal-card modal-wide" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>&#128196; تفاصيل تحليل السيرة الذاتية</h3>
+          <button class="modal-close" (click)="closeDetail()">&#10005;</button>
+        </div>
+        <div class="modal-body">
+          <!-- Candidate Info -->
+          <div class="detail-info-row">
+            <div class="di-item"><span class="di-label">المتقدم</span><span class="di-val">{{ detailItem.candidateName }}</span></div>
+            <div class="di-item"><span class="di-label">البريد</span><span class="di-val" dir="ltr">{{ detailItem.email }}</span></div>
+            <div class="di-item"><span class="di-label">الهاتف</span><span class="di-val" dir="ltr">{{ detailItem.phone }}</span></div>
+            <div class="di-item"><span class="di-label">ATS</span><span class="di-val di-score" [style.color]="getScoreColor(detailItem.atsScore)">{{ detailItem.atsScore }}%</span></div>
+            <div class="di-item"><span class="di-label">القرار</span><span class="dec-badge" [class]="getDecisionClass(detailItem.decision)">{{ getDecisionLabel(detailItem.decision) }}</span></div>
+          </div>
+
+          <!-- Match Reasons -->
+          @if (detailSection === 'all' || detailSection === 'match') {
+            <div class="detail-section">
+              <h4 class="ds-title ds-match">&#9989; أسباب التطابق</h4>
+              @if (detailItem.matchReasons.length) {
+                <ul class="ds-list">
+                  @for (r of detailItem.matchReasons; track r) {
+                    <li class="ds-item ds-item-match">{{ r }}</li>
+                  }
+                </ul>
+              } @else {
+                <p class="ds-empty">لم يتم العثور على أسباب تطابق</p>
+              }
+            </div>
+          }
+
+          <!-- Rejection Reasons -->
+          @if (detailSection === 'all' || detailSection === 'reject') {
+            <div class="detail-section">
+              <h4 class="ds-title ds-reject">&#10060; أسباب الرفض</h4>
+              @if (detailItem.rejectionReasons.length) {
+                <ul class="ds-list">
+                  @for (r of detailItem.rejectionReasons; track r) {
+                    <li class="ds-item ds-item-reject">{{ r }}</li>
+                  }
+                </ul>
+              } @else {
+                <p class="ds-empty">لا توجد أسباب رفض</p>
+              }
+            </div>
+          }
+
+          <!-- Improvements -->
+          @if (detailSection === 'all' || detailSection === 'improve') {
+            <div class="detail-section">
+              <h4 class="ds-title ds-improve">&#128296; تحسينات لرفع نسبة ATS</h4>
+              @if (detailItem.improvements.length) {
+                <ul class="ds-list">
+                  @for (tip of detailItem.improvements; track tip) {
+                    <li class="ds-item ds-item-improve">{{ tip }}</li>
+                  }
+                </ul>
+              } @else {
+                <p class="ds-empty">لا توجد تحسينات</p>
+              }
+            </div>
+          }
+
+          <!-- Summary -->
+          @if (detailSection === 'all' && detailItem.summary) {
+            <div class="detail-section">
+              <h4 class="ds-title ds-summary">&#128172; الملخص</h4>
+              <p class="ds-summary-text">{{ detailItem.summary }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ Delete Confirm Modal ═══ -->
+  @if (deletingItem) {
+    <div class="modal-overlay" (click)="closeDeleteConfirm()">
+      <div class="modal-card modal-danger" (click)="$event.stopPropagation()">
+        <div class="modal-header modal-header-danger">
+          <h3>&#9888; تأكيد الحذف</h3>
+          <button class="modal-close" (click)="closeDeleteConfirm()">&#10005;</button>
+        </div>
+        <div class="modal-body">
+          <p class="delete-msg">هل أنت متأكد من حذف نتيجة <strong>{{ deletingItem.candidateName }}</strong>؟</p>
+          <p class="delete-warn">هذا الإجراء لا يمكن التراجع عنه.</p>
+          <div class="modal-actions">
+            <button class="btn-delete" (click)="confirmDelete()">&#128465; حذف</button>
+            <button class="btn-cancel" (click)="closeDeleteConfirm()">إلغاء</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

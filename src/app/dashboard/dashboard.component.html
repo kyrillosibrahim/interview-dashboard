@@ -1,0 +1,72 @@
+<div class="dash-page" dir="rtl">
+
+  <h1 class="dash-title">⊞ الرئيسية</h1>
+  <p class="dash-welcome">مرحباً <strong>{{ auth.user?.name }}</strong> — هذا ملخص العدد الكامل للمستخدمين النظام</p>
+
+  @if (error) {
+    <div class="error-bar"><span>&#9888;</span> {{ error }}</div>
+  }
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card stat-total">
+      <div class="stat-icon">&#128101;</div>
+      <div class="stat-data">
+        <span class="stat-num">{{ totalUsers }}</span>
+        <span class="stat-label">إجمالي المستخدمين</span>
+      </div>
+    </div>
+    <div class="stat-card stat-hr">
+      <div class="stat-icon">&#127963;</div>
+      <div class="stat-data">
+        <span class="stat-num">{{ hrCount }}</span>
+        <span class="stat-label">أصحاب شركات</span>
+      </div>
+    </div>
+    <div class="stat-card stat-app">
+      <div class="stat-icon">&#128188;</div>
+      <div class="stat-data">
+        <span class="stat-num">{{ applicantCount }}</span>
+        <span class="stat-label">متقدمين لوظائف</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Users -->
+  <div class="section-card">
+    <div class="section-head">
+      <h2>◷ آخر المسجلين</h2>
+      <a routerLink="/clients" class="view-all">عرض الكل &#8592;</a>
+    </div>
+
+    @if (isLoading) {
+      <div class="loading"><span class="spin">&#9881;</span> جاري التحميل...</div>
+    }
+
+    @if (!isLoading && recentUsers.length) {
+      <div class="recent-list">
+        @for (user of recentUsers.slice(0, 5); track user.id) {
+          <div class="recent-item">
+            <div class="r-avatar" [class.r-hr]="user.role === 'hr_manager'">{{ user.name.charAt(0) }}</div>
+            <div class="r-info">
+              <span class="r-name">{{ user.name }}</span>
+              <span class="r-email" dir="ltr">{{ user.email }}</span>
+            </div>
+            <span class="r-role" [class.r-role-hr]="user.role === 'hr_manager'">{{ getRoleLabel(user.role) }}</span>
+            <span class="r-date">{{ formatDate(user.createdAt) }}</span>
+          </div>
+        }
+        @if (recentUsers.length > 5) {
+          <div class="more-dots">
+            <span>...</span>
+          </div>
+        }
+      </div>
+    }
+
+    @if (!isLoading && !recentUsers.length) {
+      <div class="empty">لا يوجد مستخدمين بعد</div>
+    }
+  </div>
+
+</div>

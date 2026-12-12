@@ -1,0 +1,106 @@
+<div class="profile-page" dir="rtl">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb-bar">
+    <a routerLink="/dashboard" class="bc-link">&#127968; الرئيسية</a>
+    <span class="bc-sep">&lsaquo;</span>
+    <span class="bc-current">تعديل الملف الشخصي</span>
+  </div>
+
+  @if (isLoading) {
+    <div class="loading-state"><span class="spin">&#9881;</span> جاري تحميل البيانات...</div>
+  }
+
+  @if (!isLoading && profile) {
+    <div class="edit-grid">
+
+      <!-- Right Column — Edit Form -->
+      <div class="edit-card">
+        <div class="card-head">
+          <h2>تعديل البيانات</h2>
+        </div>
+
+        <div class="card-body">
+          @if (error) {
+            <div class="msg-error">&#9888; {{ error }}</div>
+          }
+          @if (success) {
+            <div class="msg-success">&#9989; {{ success }}</div>
+          }
+
+          <!-- Name -->
+          <div class="form-row">
+            <label>اسم المستخدم *</label>
+            <input type="text" [(ngModel)]="name" placeholder="اسم المستخدم">
+          </div>
+
+          <!-- Phone -->
+          <div class="form-row">
+            <label>رقم الموبايل *</label>
+            <input type="tel" [(ngModel)]="phone" placeholder="01000000000" dir="ltr">
+          </div>
+
+          <!-- Email -->
+          <div class="form-row">
+            <label>البريد الإلكتروني *</label>
+            <input type="email" [(ngModel)]="email" placeholder="example@company.com" dir="ltr">
+          </div>
+
+          <!-- Password -->
+          <div class="form-row-double">
+            <div class="form-col">
+              <label>كلمة المرور *</label>
+              <input type="password" [(ngModel)]="password" placeholder="كلمة المرور" dir="ltr">
+            </div>
+            <div class="form-col">
+              <label>تأكيد كلمة المرور *</label>
+              <input type="password" [(ngModel)]="confirmPassword" placeholder="تأكيد كلمة المرور" dir="ltr">
+            </div>
+          </div>
+
+          <div class="password-hint">
+            اترك كلمة المرور فارغة ان لم تريد تعديلها
+          </div>
+
+          <button class="btn-save" (click)="save()" [disabled]="isSaving">
+            @if (isSaving) {
+              <span class="spin">&#9881;</span> جاري الحفظ...
+            } @else {
+              تعديل البيانات
+            }
+          </button>
+        </div>
+      </div>
+
+      <!-- Left Column — Avatar + Info -->
+      <div class="side-cards">
+        <div class="avatar-card">
+          <div class="card-head"><h2>الصورة الشخصية</h2></div>
+          <div class="card-body avatar-body">
+            <div class="big-avatar">{{ name.charAt(0) }}</div>
+            <span class="avatar-name">{{ name }}</span>
+            <span class="avatar-email" dir="ltr">{{ email }}</span>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="card-head"><h2>معلومات الحساب</h2></div>
+          <div class="card-body">
+            <div class="info-row">
+              <span class="info-label">النوع</span>
+              <span class="info-value">{{ profile.role === 'hr_manager' ? 'صاحب شركة' : 'متقدم لوظيفة' }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">تاريخ التسجيل</span>
+              <span class="info-value">{{ profile.createdAt | date:'mediumDate' }}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">المعرّف</span>
+              <span class="info-value info-id" dir="ltr">{{ profile.id }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

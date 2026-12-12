@@ -1,0 +1,154 @@
+<div class="notif-page" dir="rtl">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb-bar">
+    <a routerLink="/dashboard" class="bc-link">⊞ الرئيسية</a>
+    <span class="bc-sep">&lsaquo;</span>
+    <span class="bc-current">كافة الإشعارات</span>
+  </div>
+
+  @if (error) {
+    <div class="msg-bar msg-error">&#9888; {{ error }}</div>
+  }
+  @if (success) {
+    <div class="msg-bar msg-success">&#9989; {{ success }}</div>
+  }
+
+  @if (isLoading) {
+    <div class="loading-state"><span class="spin">&#9881;</span> جاري تحميل البيانات...</div>
+  }
+
+  @if (!isLoading) {
+    <div class="edit-grid">
+
+      <!-- ═══ Right Column — Content Form ═══ -->
+      <div class="card">
+        <div class="card-head"><h2>محتوى الإشعار</h2></div>
+        <div class="card-body">
+
+          <div class="form-row">
+            <label>عنوان الإشعار :</label>
+            <input type="text" [(ngModel)]="title" placeholder="أدخل عنوان الإشعار">
+          </div>
+
+          <div class="form-row">
+            <label>نص الإشعار :</label>
+            <textarea [(ngModel)]="body" rows="8" placeholder="اكتب محتوى الإشعار هنا..."></textarea>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ═══ Left Column — Send Options ═══ -->
+      <div class="side-cards">
+
+        <div class="card">
+          <div class="card-head"><h2>خيارات الإرسال</h2></div>
+          <div class="card-body">
+
+            <!-- Email Select -->
+            <div class="form-row">
+              <label>&#9993; إرسال عبر الإيميل</label>
+              <select [(ngModel)]="emailMode">
+                <option value="all">كافة الإيميلات ({{ allEmails.length }})</option>
+                <option value="none">بدون إرسال إيميل</option>
+              </select>
+              @if (emailMode === 'all' && allEmails.length > 0) {
+                <div class="contact-preview">
+                  @for (e of allEmails; track e) {
+                    <span class="contact-chip email-chip">{{ e }}</span>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- WhatsApp Select -->
+            <div class="form-row">
+              <label>&#128172; إرسال عبر واتساب</label>
+              <select [(ngModel)]="whatsMode">
+                <option value="all">كافة أرقام الواتساب ({{ allPhones.length }})</option>
+                <option value="none">بدون إرسال واتساب</option>
+              </select>
+              @if (whatsMode === 'all' && allPhones.length > 0) {
+                <div class="contact-preview">
+                  @for (p of allPhones; track p) {
+                    <span class="contact-chip whats-chip" dir="ltr">{{ p }}</span>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Send Button -->
+            <button class="btn-send" [disabled]="!canSend || isSending" (click)="openConfirm()">
+              @if (isSending) {
+                <span class="spin">&#9881;</span> {{ sendingStep || 'جاري الإرسال...' }}
+              } @else {
+                إرسال الإشعار
+              }
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Email Results -->
+        @if (emailResults.length) {
+          <div class="card">
+            <div class="card-head"><h2>&#9993; نتائج الإيميل</h2></div>
+            <div class="card-body">
+              @for (r of emailResults; track r.email) {
+                <div class="result-row" [class.result-ok]="r.ok" [class.result-fail]="!r.ok">
+                  <span>{{ r.ok ? '&#9989;' : '&#10060;' }}</span>
+                  <span dir="ltr">{{ r.email }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- WhatsApp Results -->
+        @if (whatsResults.length) {
+          <div class="card">
+            <div class="card-head"><h2>&#128172; نتائج الواتساب</h2></div>
+            <div class="card-body">
+              @for (r of whatsResults; track r.phone) {
+                <div class="result-row" [class.result-ok]="r.ok" [class.result-fail]="!r.ok">
+                  <span>{{ r.ok ? '&#9989;' : '&#10060;' }}</span>
+                  <span dir="ltr">{{ r.phone }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+      </div>
+    </div>
+  }
+
+  <!-- ═══ Confirm Popup ═══ -->
+  @if (showConfirm) {
+    <div class="modal-overlay" (click)="closeConfirm()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>تأكيد الإرسال</h3>
+          <button class="modal-close" (click)="closeConfirm()">&#10005;</button>
+        </div>
+        <div class="modal-body">
+          <p class="confirm-msg">هل أنت متأكد من إرسال هذا الإشعار؟</p>
+          <div class="confirm-details">
+            @if (selectedEmails.length) {
+              <div class="confirm-line">&#9993; سيتم إرسال إيميل إلى <strong>{{ selectedEmails.length }}</strong> مستخدم</div>
+            }
+            @if (selectedPhones.length) {
+              <div class="confirm-line">&#128172; سيتم فتح <strong>{{ selectedPhones.length }}</strong> محادثة واتساب</div>
+            }
+          </div>
+          <div class="modal-actions">
+            <button class="btn-confirm" (click)="confirmSend()">&#10004; موافق — إرسال</button>
+            <button class="btn-cancel" (click)="closeConfirm()">إلغاء</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

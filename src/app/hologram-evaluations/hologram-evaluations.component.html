@@ -1,0 +1,165 @@
+<div class="eval-page" dir="rtl">
+
+  <div class="page-header">
+    <div class="page-title-area">
+      <h1 class="page-title">&#9997; تقييمات المتقدمين</h1>
+      <span class="result-count">{{ filteredEvaluations.length }}</span>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="filters-bar">
+    <div class="search-wrap">
+      <span class="search-icon">&#8981;</span>
+      <input type="text" [(ngModel)]="searchQuery" (input)="applyFilters()"
+        placeholder="بحث بالاسم أو البريد أو الهاتف..." class="search-input">
+    </div>
+  </div>
+
+  @if (error) {
+    <div class="error-bar"><span>&#9888;</span> {{ error }}</div>
+  }
+
+  @if (isLoading) {
+    <div class="loading-state"><span class="spin">&#9881;</span> جاري تحميل التقييمات...</div>
+  }
+
+  @if (!isLoading && !filteredEvaluations.length) {
+    <div class="empty-state">
+      <div class="empty-icon">&#9997;</div>
+      <h3>لا توجد تقييمات</h3>
+      <p>عندما يتم إجراء مقابلات مع متقدمين، ستظهر النتائج هنا</p>
+    </div>
+  }
+
+  @if (!isLoading && filteredEvaluations.length) {
+    <div class="table-card">
+      <table class="eval-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>المتقدم</th>
+            <th>البريد</th>
+            <th>الهاتف</th>
+            <th>عدد الأسئلة</th>
+            <th>النتيجة الإجمالية</th>
+            <th>التقييم</th>
+            <th>التاريخ</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of filteredEvaluations; track e.id; let i = $index) {
+            <tr>
+              <td class="td-num">{{ i + 1 }}</td>
+              <td>
+                <div class="name-cell">
+                  <div class="avatar">{{ e.candidateName.charAt(0) }}</div>
+                  <span>{{ e.candidateName }}</span>
+                </div>
+              </td>
+              <td class="td-email" dir="ltr">{{ e.candidateEmail }}</td>
+              <td class="td-phone" dir="ltr">{{ e.candidatePhone }}</td>
+              <td>
+                <span class="q-count-badge">{{ e.answers.length }}</span>
+              </td>
+              <td>
+                <span class="score-val" [style.color]="getScoreColor(e.overallScore)">{{ e.overallScore }}%</span>
+              </td>
+              <td>
+                <span class="score-badge" [class]="getScoreClass(e.overallScore)">{{ getScoreLabel(e.overallScore) }}</span>
+              </td>
+              <td class="td-date">{{ formatDate(e.completedAt) }}</td>
+              <td class="td-actions">
+                <button class="act-btn act-view" title="عرض التفاصيل" (click)="openDetail(e)">&#128065;</button>
+                <button class="act-btn act-delete" title="حذف" (click)="openDeleteConfirm(e)">&#128465;</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- ═══ Detail Modal ═══ -->
+  @if (detailItem) {
+    <div class="modal-overlay" (click)="closeDetail()">
+      <div class="modal-card modal-wide" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>&#128196; تفاصيل تقييم المتقدم</h3>
+          <button class="modal-close" (click)="closeDetail()">&#10005;</button>
+        </div>
+        <div class="modal-body">
+          <!-- Candidate Info -->
+          <div class="detail-info-row">
+            <div class="di-item"><span class="di-label">المتقدم</span><span class="di-val">{{ detailItem.candidateName }}</span></div>
+            <div class="di-item"><span class="di-label">البريد</span><span class="di-val" dir="ltr">{{ detailItem.candidateEmail }}</span></div>
+            <div class="di-item"><span class="di-label">الهاتف</span><span class="di-val" dir="ltr">{{ detailItem.candidatePhone }}</span></div>
+            <div class="di-item">
+              <span class="di-label">النتيجة الإجمالية</span>
+              <span class="di-val di-score" [style.color]="getScoreColor(detailItem.overallScore)">{{ detailItem.overallScore }}%</span>
+            </div>
+          </div>
+
+          <!-- Questions Details -->
+          <div class="answers-section">
+            <h4 class="answers-title">&#10067; تفاصيل الأسئلة والإجابات</h4>
+
+            @for (a of detailItem.answers; track $index; let i = $index) {
+              <div class="answer-card">
+                <div class="answer-header">
+                  <span class="answer-num">سؤال {{ i + 1 }}</span>
+                  <span class="answer-accuracy" [style.color]="getScoreColor(a.accuracy)">
+                    الدقة: {{ a.accuracy }}%
+                  </span>
+                </div>
+
+                <div class="answer-row">
+                  <div class="answer-label">السؤال</div>
+                  <div class="answer-text">{{ a.question }}</div>
+                </div>
+
+                <div class="answer-row">
+                  <div class="answer-label answer-label-expected">الإجابة المتوقعة</div>
+                  <div class="answer-text answer-expected">{{ a.expectedAnswer }}</div>
+                </div>
+
+                <div class="answer-row">
+                  <div class="answer-label answer-label-candidate">إجابة المتقدم</div>
+                  <div class="answer-text answer-candidate">{{ a.candidateAnswer }}</div>
+                </div>
+
+                <!-- Accuracy Bar -->
+                <div class="accuracy-bar-wrap">
+                  <div class="accuracy-bar">
+                    <div class="accuracy-fill" [style.width.%]="a.accuracy" [style.background]="getScoreColor(a.accuracy)"></div>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ Delete Confirm Modal ═══ -->
+  @if (deletingItem) {
+    <div class="modal-overlay" (click)="closeDeleteConfirm()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header modal-header-danger">
+          <h3>&#9888; تأكيد الحذف</h3>
+          <button class="modal-close" (click)="closeDeleteConfirm()">&#10005;</button>
+        </div>
+        <div class="modal-body">
+          <p class="delete-msg">هل أنت متأكد من حذف تقييم <strong>{{ deletingItem.candidateName }}</strong>؟</p>
+          <p class="delete-warn">هذا الإجراء لا يمكن التراجع عنه.</p>
+          <div class="modal-actions">
+            <button class="btn-delete" (click)="confirmDelete()">&#128465; حذف</button>
+            <button class="btn-cancel" (click)="closeDeleteConfirm()">إلغاء</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

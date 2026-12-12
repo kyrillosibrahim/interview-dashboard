@@ -1,0 +1,178 @@
+<div class="admin-wrapper" [class.sidebar-collapsed]="!sidebarOpen" dir="rtl">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <a routerLink="/dashboard" class="brand-link">
+        @if (sidebarOpen) {
+          <img src="logo.png" alt="HR" class="brand-logo">
+          <div class="brand-text">
+            <span class="brand-name">HR Intelligence</span>
+            <span class="brand-sub">لوحة التحكم</span>
+          </div>
+        }
+      </a>
+      <!-- Toggle Button (Zahra-style hamburger) -->
+      <button class="sidebar-toggle" [class.toggler-active]="!sidebarOpen" (click)="toggleSidebar()">
+        <span></span>
+      </button>
+    </div>
+
+    <!-- Menu -->
+    <nav class="sidebar-menu">
+      <ul class="menu-nav">
+
+        <!-- القائمة الرئيسية -->
+        @if (sidebarOpen) {
+          <li class="menu-section"><span>القائمة الرئيسية</span></li>
+        }
+
+        @for (item of navItems; track item.id) {
+          <!-- Section headers -->
+          @if (item.id === 'notifications' && sidebarOpen) {
+            <li class="menu-divider"></li>
+            <li class="menu-section"><span>الإشعارات</span></li>
+          }
+          @if (item.id === 'cv-results' && sidebarOpen && auth.user?.role === 'hr_manager') {
+            <li class="menu-divider"></li>
+            <li class="menu-section"><span>نتائج السيرة الذاتية</span></li>
+          }
+          @if (item.id === 'hologram-setup' && sidebarOpen && auth.user?.role === 'hr_manager') {
+            <li class="menu-divider"></li>
+            <li class="menu-section"><span>مقابلة المجسم</span></li>
+          }
+
+          <!-- Hide hr-only items for non-company users -->
+          @if ((item.id !== 'cv-results' && item.id !== 'hologram-setup' && item.id !== 'hologram-evaluations') || auth.user?.role === 'hr_manager') {
+            <li class="menu-item" routerLinkActive="menu-item-active">
+              <a [routerLink]="item.route" class="menu-link">
+                <span class="menu-icon">
+                  @if (item.id === 'dashboard') { ⊞ }
+                  @if (item.id === 'clients') { ☷ }
+                  @if (item.id === 'notifications') { ⛉ }
+                  @if (item.id === 'cv-results') { ☰ }
+                  @if (item.id === 'hologram-setup') { ◆ }
+                  @if (item.id === 'hologram-evaluations') { ✍ }
+                </span>
+                @if (sidebarOpen) {
+                  <span class="menu-text">{{ item.label }}</span>
+                }
+              </a>
+              @if (sidebarOpen) {
+                <div class="fav-bookmark" (click)="toggleFav(item); $event.stopPropagation()">
+                  @if (isFav(item.id)) {
+                    <span class="fav-icon fav-active">&#9733;</span>
+                  } @else {
+                    <span class="fav-icon">&#9734;</span>
+                  }
+                </div>
+              }
+            </li>
+          }
+        }
+
+        <li class="menu-divider"></li>
+
+        @if (sidebarOpen) {
+          <li class="menu-section"><span>موقع التقييم</span></li>
+        }
+
+        @for (item of externalItems; track item.id) {
+          <li class="menu-item menu-item-external">
+            <a [href]="mainSiteUrl + item.route" target="_blank" class="menu-link">
+              <span class="menu-icon">
+                @if (item.id === 'voice') { ♫ }
+                @if (item.id === 'cv') { ▤ }
+                @if (item.id === 'interview') { ✦ }
+              </span>
+              @if (sidebarOpen) {
+                <span class="menu-text">{{ item.label }}</span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <!-- User -->
+    @if (auth.user) {
+      <div class="sidebar-user">
+        <div class="user-avatar">{{ auth.user.name.charAt(0) }}</div>
+        @if (sidebarOpen) {
+          <div class="user-info">
+            <span class="user-name">{{ auth.user.name }}</span>
+            <span class="user-role">{{ auth.user.role === 'hr_manager' ? 'صاحب شركة' : 'متقدم' }}</span>
+          </div>
+        }
+      </div>
+    }
+  </aside>
+
+  <!-- ═══ MAIN AREA ═══ -->
+  <div class="main-area">
+
+    <!-- Header -->
+    <header class="top-header">
+      <div class="header-row">
+        <div class="header-start">
+          <span class="header-title">لوحة التحكم</span>
+        </div>
+        <div class="header-end">
+          <a [href]="mainSiteUrl" target="_blank" class="header-link">
+            <span class="link-icon">&#127760;</span> <span class="link-text">الموقع الرئيسي</span>
+          </a>
+          <div class="header-sep"></div>
+
+          <!-- Zahra-style User Profile Dropdown -->
+          <div class="profile-dropdown" (click)="profileOpen = !profileOpen">
+            <div class="profile-trigger">
+              <div class="profile-pic">{{ auth.user?.name?.charAt(0) }}</div>
+            </div>
+
+            @if (profileOpen) {
+              <div class="profile-panel" (click)="$event.stopPropagation()">
+                <!-- User Card Header -->
+                <div class="profile-card-header">
+                  <div class="profile-card-pic">{{ auth.user?.name?.charAt(0) }}</div>
+                  <div class="profile-card-info">
+                    <span class="profile-card-name">{{ auth.user?.name }}</span>
+                    <span class="profile-card-email">{{ auth.user?.email }}</span>
+                  </div>
+                </div>
+                <!-- Menu Items -->
+                <div class="profile-card-body">
+                  <a routerLink="/profile" class="profile-menu-item" (click)="profileOpen = false">
+                    <span class="pmi-icon">&#9998;</span>
+                    <span>تعديل بيانات الصفحة الشخصية</span>
+                  </a>
+                  <div class="profile-menu-sep"></div>
+                  <button class="profile-menu-logout" (click)="logout()">تسجيل الخروج</button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Favorites Bar -->
+      @if (favorites.length) {
+        <div class="favorites-bar">
+          <div class="favorites-scroll">
+            @for (fav of favorites; track fav.id) {
+              <a [routerLink]="fav.route" class="fav-tag">
+                {{ fav.label }}
+                <span class="fav-remove" (click)="removeFav(fav.id); $event.preventDefault(); $event.stopPropagation()">&#10005;</span>
+              </a>
+            }
+          </div>
+        </div>
+      }
+    </header>
+
+    <!-- Content -->
+    <main class="content-area" [class.has-fav]="favorites.length > 0">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

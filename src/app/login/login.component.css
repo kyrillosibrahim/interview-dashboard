@@ -1,0 +1,126 @@
+.login-page {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  background: #353042;
+}
+
+.login-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+.blob { position: absolute; border-radius: 50%; filter: blur(120px); animation: blobFloat 22s ease-in-out infinite; }
+.blob-a { width: 600px; height: 600px; background: radial-gradient(circle, #1ba539 0%, transparent 70%); opacity: 0.15; top: -200px; right: -100px; }
+.blob-b { width: 500px; height: 500px; background: radial-gradient(circle, #64748b 0%, transparent 70%); opacity: 0.08; bottom: -150px; left: -100px; animation-delay: -10s; }
+
+.login-wrapper { position: relative; z-index: 1; width: 100%; max-width: 440px; padding: 1.5rem; }
+
+.login-card {
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(30px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 24px;
+  padding: 2.5rem 2rem;
+  animation: fadeUp 0.5s ease both;
+}
+
+.login-brand { text-align: center; margin-bottom: 2rem; }
+
+.login-mark {
+  width: 56px; height: 56px;
+  background: linear-gradient(135deg, #1ba539, #158f2e);
+  border-radius: 16px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; color: #fff;
+  margin: 0 auto 1rem;
+  box-shadow: 0 8px 30px rgba(23,162,184,0.4);
+}
+
+.login-mark-img {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 1rem;
+  display: block;
+  box-shadow: 0 8px 30px rgba(23,162,184,0.4), 0 0 0 3px rgba(27,165,57,0.25);
+}
+
+.login-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 1.6rem; font-weight: 800;
+  color: #fff;
+  margin-bottom: 0.3rem;
+}
+
+.login-subtitle { color: rgba(255,255,255,0.5); font-size: 0.9rem; }
+
+.login-error {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: rgba(239,68,68,0.15);
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: 12px; color: #fca5a5;
+  font-size: 0.85rem; margin-bottom: 1.5rem;
+}
+
+.login-form { display: flex; flex-direction: column; gap: 1.25rem; }
+
+.field label {
+  display: block; font-size: 0.85rem;
+  font-weight: 600; color: rgba(255,255,255,0.6);
+  margin-bottom: 0.4rem;
+}
+
+.input-wrap {
+  display: flex; align-items: center;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  overflow: hidden;
+}
+
+.input-wrap:focus-within {
+  border-color: rgba(23,162,184,0.5);
+  box-shadow: 0 0 0 3px rgba(23,162,184,0.15);
+}
+
+.input-icon { padding: 0 0.75rem; font-size: 1rem; color: rgba(255,255,255,0.3); flex-shrink: 0; }
+
+.input-wrap input {
+  flex: 1; background: none; border: none; outline: none;
+  color: #fff; font-size: 0.95rem;
+  padding: 0.75rem 0.5rem 0.75rem 0; font-family: inherit;
+}
+.input-wrap input::placeholder { color: rgba(255,255,255,0.2); }
+.input-wrap input[dir="ltr"] { font-family: 'Inter', sans-serif; text-align: left; }
+
+.toggle-pass {
+  background: none; border: none; cursor: pointer;
+  padding: 0 0.75rem; font-size: 1rem;
+  color: rgba(255,255,255,0.3); transition: color 0.2s;
+}
+.toggle-pass:hover { color: rgba(255,255,255,0.6); }
+
+.btn-login {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0.5rem; width: 100%; padding: 0.85rem; margin-top: 0.5rem;
+  background: linear-gradient(135deg, #1ba539, #158f2e);
+  border: none; border-radius: 14px;
+  color: #fff; font-size: 1rem; font-weight: 700; font-family: inherit;
+  cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 4px 20px rgba(23,162,184,0.35);
+}
+.btn-login:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(23,162,184,0.5); }
+.btn-login:active { transform: translateY(0); }
+.btn-login:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+
+.login-footer { text-align: center; margin-top: 1.5rem; color: rgba(255,255,255,0.35); font-size: 0.8rem; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes blobFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(25px, -25px) scale(1.04); }
+  66% { transform: translate(-15px, 15px) scale(0.97); }
+}

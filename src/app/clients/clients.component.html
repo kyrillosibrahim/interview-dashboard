@@ -1,0 +1,143 @@
+<div class="clients-page" dir="rtl">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-title-area">
+      <h1 class="page-title">☷ كافة العملاء</h1>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" [(ngModel)]="searchQuery" (input)="applyFilters()"
+        placeholder="بحث بالاسم أو البريد..." class="search-input">
+    </div>
+    <div class="role-filters">
+      <button [class.active]="roleFilter === 'all'" (click)="roleFilter = 'all'; applyFilters()">الكل</button>
+      <button [class.active]="roleFilter === 'hr_manager'" (click)="roleFilter = 'hr_manager'; applyFilters()">صاحب شركة</button>
+      <button [class.active]="roleFilter === 'applicant'" (click)="roleFilter = 'applicant'; applyFilters()">متقدم لوظيفة</button>
+    </div>
+  </div>
+
+  @if (error) {
+    <div class="error-bar"><span>&#9888;</span> {{ error }}</div>
+  }
+
+  @if (isLoading) {
+    <div class="loading-state"><span class="spin">&#9881;</span> جاري تحميل البيانات...</div>
+  }
+
+  @if (!isLoading && !filteredUsers.length) {
+    <div class="empty-state">
+      <div class="empty-icon">&#128203;</div>
+      <h3>لا يوجد عملاء</h3>
+      <p>لم يتم العثور على عملاء مطابقين</p>
+    </div>
+  }
+
+  @if (!isLoading && filteredUsers.length) {
+    <div class="table-card">
+      <table class="clients-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>الاسم</th>
+            <th>البريد الإلكتروني</th>
+            <th>النوع</th>
+            <th>تاريخ التسجيل</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of filteredUsers; track user.id; let i = $index) {
+            <tr>
+              <td class="td-num">{{ i + 1 }}</td>
+              <td>
+                <div class="name-cell">
+                  <div class="avatar" [class.avatar-hr]="user.role === 'hr_manager'">{{ user.name.charAt(0) }}</div>
+                  <span>{{ user.name }}</span>
+                </div>
+              </td>
+              <td class="td-email" dir="ltr">{{ user.email }}</td>
+              <td><span class="role-badge" [class]="getRoleClass(user.role)">{{ getRoleLabel(user.role) }}</span></td>
+              <td class="td-date">{{ formatDate(user.createdAt) }}</td>
+              <td class="td-actions">
+                <button class="act-btn act-view" title="عرض" (click)="openView(user)">&#128065;</button>
+                <button class="act-btn act-edit" title="تعديل" (click)="openEdit(user)">&#9998;</button>
+                <button class="act-btn act-delete" title="حذف" (click)="openDelete(user)">&#128465;</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- View Modal -->
+  @if (viewingUser) {
+    <div class="modal-overlay" (click)="closeView()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>&#128100; بيانات العميل</h3>
+          <button class="modal-close" (click)="closeView()">&#10005;</button>
+        </div>
+        <div class="modal-body">
+          <div class="detail-row"><span class="d-label">الاسم</span><span class="d-value">{{ viewingUser.name }}</span></div>
+          <div class="detail-row"><span class="d-label">البريد</span><span class="d-value" dir="ltr">{{ viewingUser.email }}</span></div>
+          <div class="detail-row"><span class="d-label">النوع</span><span class="d-value"><span class="role-badge" [class]="getRoleClass(viewingUser.role)">{{ getRoleLabel(viewingUser.role) }}</span></span></div>
+          <div class="detail-row"><span class="d-label">التسجيل</span><span class="d-value">{{ formatDate(viewingUser.createdAt) }}</span></div>
+          <div class="detail-row"><span class="d-label">المعرّف</span><span class="d-value d-id" dir="ltr">{{ viewingUser.id }}</span></div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Edit Modal -->
+  @if (editingUser) {
+    <div class="modal-overlay" (click)="closeEdit()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>&#9998; تعديل العميل</h3>
+          <button class="modal-close" (click)="closeEdit()">&#10005;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-field"><label>الاسم</label><input type="text" [(ngModel)]="editName"></div>
+          <div class="form-field"><label>البريد</label><input type="email" [(ngModel)]="editEmail" dir="ltr"></div>
+          <div class="form-field">
+            <label>النوع</label>
+            <select [(ngModel)]="editRole">
+              <option value="applicant">متقدم لوظيفة</option>
+              <option value="hr_manager">صاحب شركة</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-save" (click)="saveEdit()">&#10004; حفظ</button>
+            <button class="btn-cancel" (click)="closeEdit()">إلغاء</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Delete Confirm -->
+  @if (deletingUser) {
+    <div class="modal-overlay" (click)="closeDelete()">
+      <div class="modal-card modal-danger" (click)="$event.stopPropagation()">
+        <div class="modal-header modal-header-danger">
+          <h3>&#9888; تأكيد الحذف</h3>
+          <button class="modal-close" (click)="closeDelete()">&#10005;</button>
+        </div>
+        <div class="modal-body">
+          <p class="delete-msg">هل أنت متأكد من حذف <strong>{{ deletingUser.name }}</strong>؟</p>
+          <p class="delete-warn">هذا الإجراء لا يمكن التراجع عنه.</p>
+          <div class="modal-actions">
+            <button class="btn-delete" (click)="confirmDelete()">&#128465; حذف</button>
+            <button class="btn-cancel" (click)="closeDelete()">إلغاء</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
